@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>AzkaStore | Portfolio & Digital Store</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #2563eb;
+            --secondary: #7c3aed;
+            --bg: #f8fafc;
+            --white: #ffffff;
+            --text: #0f172a;
+            --gray: #475569;
+            --border: #e2e8f0;
+        }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); }
+        
+        .sidebar {
+            width: 280px;
+            background: var(--white);
+            border-right: 1px solid var(--border);
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 100;
+            transition: transform 0.3s ease;
+        }
+        .sidebar-header { padding: 24px 20px; border-bottom: 1px solid var(--border); }
+        .sidebar-header h2 { font-size: 1.3rem; font-weight: 700; background: linear-gradient(135deg, var(--primary), var(--secondary)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .nav-menu { list-style: none; padding: 16px 12px; }
+        .nav-item { margin-bottom: 4px; }
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            text-decoration: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+        .nav-link i { width: 22px; }
+        .nav-link:hover { background: #eff6ff; color: var(--primary); }
+        .nav-link.active { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; }
+        
+        .main-content { margin-left: 280px; padding: 28px 36px; min-height: 100vh; }
+        .menu-toggle {
+            display: none;
+            position: fixed;
+            top: 16px;
+            left: 16px;
+            z-index: 101;
+            background: var(--white);
+            border: 1px solid var(--border);
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .card {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 24px;
+            margin-bottom: 24px;
+            border: 1px solid var(--border);
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+        .hero {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 24px;
+            padding: 32px;
+            margin-bottom: 28px;
+            color: white;
+        }
+        .profile-img-large {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid rgba(255,255,255,0.3);
+        }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 20px; margin-bottom: 28px; }
+        .stat-card { background: var(--white); border-radius: 20px; padding: 24px; text-align: center; border: 1px solid var(--border); }
+        .stat-number { font-size: 2rem; font-weight: 700; background: linear-gradient(135deg, var(--primary), var(--secondary)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        
+        .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; margin-top: 20px; }
+        .product-card { background: var(--white); border-radius: 16px; padding: 18px; border: 1px solid var(--border); transition: all 0.2s; }
+        .product-card:hover { transform: translateY(-4px); box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1); }
+        .product-price { color: var(--primary); font-weight: 700; font-size: 1.2rem; margin: 12px 0; }
+        .btn-buy {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            color: white;
+            padding: 10px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            width: 100%;
+        }
+        .search-filter { display: flex; gap: 12px; margin-bottom: 24px; flex-wrap: wrap; }
+        .search-filter input, .search-filter select { padding: 12px 16px; border: 1px solid var(--border); border-radius: 14px; flex: 1; font-family: inherit; }
+        .pagination { display: flex; justify-content: center; gap: 8px; margin-top: 32px; flex-wrap: wrap; }
+        .page-btn { padding: 8px 14px; background: var(--white); border: 1px solid var(--border); border-radius: 10px; cursor: pointer; }
+        .page-btn.active { background: var(--primary); color: white; }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content { background: var(--white); border-radius: 24px; padding: 28px; width: 90%; max-width: 380px; }
+        .payment-option { display: flex; align-items: center; gap: 14px; padding: 14px; margin: 10px 0; border: 1px solid var(--border); border-radius: 16px; cursor: pointer; }
+        .payment-option:hover { background: #f8fafc; border-color: var(--primary); }
+        .payment-logo { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+        
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: #1e293b;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 14px;
+            z-index: 1100;
+            animation: slideIn 0.3s ease;
+        }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(50px); } to { opacity: 1; transform: translateX(0); } }
+        
+        .orders-table { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 14px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+        .status-badge { padding: 4px 12px; border-radius: 30px; font-size: 0.75rem; font-weight: 600; display: inline-block; }
+        .status-confirmed { background: #dcfce7; color: #166534; }
+        .status-process { background: #fed7aa; color: #9a3412; }
+        .status-done { background: #dbeafe; color: #1e40af; }
+        .skill-tag { background: #f1f5f9; padding: 6px 16px; border-radius: 30px; display: inline-block; margin: 4px; }
+        
+        /* PROFILE PICTURE */
+        .profile-pic-wrapper { position: relative; display: inline-block; cursor: pointer; }
+        .edit-icon {
+            position: absolute;
+            bottom: 5px;
+            right: 5px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            border: 2px solid white;
+        }
+        
+        /* MODAL GALERI (AI + UPLOAD) */
+        .gallery-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(8px);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+        .gallery-content {
+            background: var(--white);
+            border-radius: 28px;
+            padding: 24px;
+            width: 90%;
+            max-width: 550px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .gallery-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 10px;
+        }
+        .gallery-tab {
+            padding: 8px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 600;
+            background: #f1f5f9;
+        }
+        .gallery-tab.active { background: var(--primary); color: white; }
+        .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 14px; margin-top: 20px; }
+        .gallery-item {
+            width: 100%;
+            aspect-ratio: 1;
+            border-radius: 16px;
+            cursor: pointer;
+            object-fit: cover;
+            border: 2px solid transparent;
+        }
+        .gallery-item:hover { transform: scale(1.05); border-color: var(--primary); }
+        .upload-area {
+            border: 2px dashed var(--border);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        .upload-area:hover { background: #f8fafc; border-color: var(--primary); }
+        #fileInput { display: none; }
+        
+        .register-container {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+        }
+        .register-card {
+            background: white;
+            border-radius: 32px;
+            padding: 40px;
+            width: 100%;
+            max-width: 480px;
+        }
+        .register-card h1 { font-size: 1.8rem; font-weight: 700; background: linear-gradient(135deg, #667eea, #764ba2); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .input-group { margin-bottom: 20px; }
+        .input-group label { display: block; font-weight: 600; margin-bottom: 8px; }
+        .input-group input { width: 100%; padding: 14px 16px; border: 2px solid #e2e8f0; border-radius: 16px; font-size: 0.9rem; }
+        .register-btn { width: 100%; padding: 14px; background: linear-gradient(135deg, #667eea, #764ba2); color: white; border: none; border-radius: 16px; font-weight: 600; cursor: pointer; }
+        
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.open { transform: translateX(0); }
+            .main-content { margin-left: 0; padding: 16px; padding-top: 70px; }
+            .menu-toggle { display: flex; }
+        }
+    </style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+// ==================== AI AVATAR GALLERY ====================
+const aiAvatars = [
+    "https://api.dicebear.com/7.x/avataaars/svg?seed=Azka&backgroundColor=b6e3f4",
+    "https://api.dicebear.com/7.x/avataaars/svg?seed=Kevin&backgroundColor=ffd5dc",
+    "https://api.dicebear.com/7.x/avataaars/svg?seed=Alex&backgroundColor=c0aede",
+    "https://api.dicebear.com/7.x/avataaars/svg?seed=Jordan&backgroundColor=ffdfbf",
+    "https://api.dicebear.com/7.x/avataaars/svg?seed=Taylor&backgroundColor=b1e0c9",
+    "https://api.dicebear.com/7.x/avataaars/svg?seed=Morgan&backgroundColor=ffb3ba",
+    "https://api.dicebear.com/7.x/avataaars/svg?seed=Casey&backgroundColor=c5e0b4",
+    "https://api.dicebear.com/7.x/avataaars/svg?seed=Riley&backgroundColor=ffcc99",
+    "https://api.dicebear.com/7.x/avataaars/svg?seed=Jessie&backgroundColor=d4a5a5",
+    "https://api.dicebear.com/7.x/avataaars/svg?seed=Jamie&backgroundColor=9ec8d9",
+    "https://api.dicebear.com/7.x/avataaars/svg?seed=Charlie&backgroundColor=f7d6e0",
+    "https://api.dicebear.com/7.x/avataaars/svg?seed=Sam&backgroundColor=c9e4de",
+    "https://api.dicebear.com/7.x/avataaars/svg?seed=Blake&backgroundColor=ffb7b2",
+    "https://api.dicebear.com/7.x/avataaars/svg?seed=Drew&backgroundColor=e2f0cb",
+    "https://api.dicebear.com/7.x/avataaars/svg?seed=Quinn&backgroundColor=fde2e4",
+    "https://api.dicebear.com/7.x/avataaars/svg?seed=Reese&backgroundColor=cce3de"
+];
+
+// ==================== CEK LOGIN ====================
+let userData = JSON.parse(localStorage.getItem("userData"));
+
+function renderRegister() {
+    document.getElementById('app').innerHTML = `
+        <div class="register-container">
+            <div class="register-card">
+                <h1>✨ Selamat Datang</h1>
+                <p style="color:#64748b; margin-bottom: 28px;">Daftar untuk mengakses AzkaStore</p>
+                <div class="input-group"><label>Nama Lengkap</label><input type="text" id="fullname" placeholder="Azka Dhavin"></div>
+                <div class="input-group"><label>Username</label><input type="text" id="username" placeholder="username"></div>
+                <div class="input-group"><label>Gmail (Opsional)</label><input type="email" id="gmail" placeholder="email@gmail.com"></div>
+                <div class="input-group"><label>Password</label><input type="password" id="password" placeholder="Minimal 6 karakter"></div>
+                <div class="input-group"><label>Verifikasi Password</label><input type="password" id="confirmPassword" placeholder="Ketik ulang"></div>
+                <button class="register-btn" id="registerBtn">🚀 Daftar & Mulai</button>
+            </div>
+        </div>
+    `;
+    document.getElementById('registerBtn').onclick = () => {
+        let fullname = document.getElementById('fullname').value.trim();
+        let username = document.getElementById('username').value.trim();
+        let gmail = document.getElementById('gmail').value.trim();
+        let password = document.getElementById('password').value;
+        let confirm = document.getElementById('confirmPassword').value;
+        if(!fullname) { alert("Nama lengkap harus diisi!"); return; }
+        if(!username) { alert("Username harus diisi!"); return; }
+        if(!password || password.length < 6) { alert("Password minimal 6 karakter!"); return; }
+        if(password !== confirm) { alert("Password tidak cocok!"); return; }
+        let user = { fullname, username, gmail, password, profileImage: aiAvatars[0] };
+        localStorage.setItem("userData", JSON.stringify(user));
+        localStorage.setItem("isLoggedIn", "true");
+        location.reload();
+    };
+}
+
+// ==================== 326 PRODUK LENGKAP ====================
+let allProducts = [];
+let pid = 1;
+function addProd(n, c, p) { allProducts.push({ id: pid++, name: n, category: c, price: p, priceFmt: `Rp${p.toLocaleString('id-ID')}` }); }
+
+// FREE FIRE (61)
+const ffNames = ["5 Diamond Free Fire","10 Diamond Free Fire","12 Diamond Free Fire","15 Diamond Free Fire","20 Diamond Free Fire","25 Diamond Free Fire","30 Diamond Free Fire","40 Diamond Free Fire","50 Diamond Free Fire","55 Diamond Free Fire","70 Diamond Free Fire","75 Diamond Free Fire","80 Diamond Free Fire","90 Diamond Free Fire","100 Diamond Free Fire","Membership Level Up Pass","120 Diamond Free Fire","140 Diamond Free Fire","130 Diamond Free Fire","145 Diamond Free Fire","150 Diamond Free Fire","160 Diamond Free Fire","190 Diamond Free Fire","200 Diamond Free Fire","210 Diamond Free Fire","Membership Mingguan 50 Diamond","250 Diamond Free Fire","260 Diamond Free Fire","280 Diamond Free Fire","300 Diamond Free Fire","Booyah Pass (BP CARD)","355 Diamond Free Fire","375 Diamond Free Fire","405 Diamond Free Fire","425 Diamond Free Fire","420 Diamond Free Fire","475 Diamond Free Fire","500 Diamond Free Fire","510 Diamond Free Fire","545 Diamond Free Fire","565 Diamond Free Fire","635 Diamond Free Fire","Membership Bulanan 50 Diamond","720 Diamond Free Fire","770 Diamond Free Fire","790 Diamond Free Fire","800 Diamond Free Fire","860 Diamond Free Fire","930 Diamond Free Fire","1000 Diamond Free Fire","1050 Diamond Free Fire","1075 Diamond Free Fire","1080 Diamond Free Fire","1450 Diamond Free Fire","2180 Diamond Free Fire","2200 Diamond Free Fire","2350 Diamond Free Fire","2720 Diamond Free Fire","3640 Diamond Free Fire","4000 Diamond Free Fire","7290 Diamond Free Fire"];
+const ffPrices = [4882,5850,5864,6595,7309,8125,9047,9775,10400,11549,12300,13026,14022,15652,16452,17675,19550,20522,20641,22447,23346,24595,27746,28972,29500,31662,36975,37651,38324,43125,45209,46500,51424,54828,57220,57800,63349,67173,68502,72466,75155,83795,86424,93019,99341,101599,103699,111889,119425,128597,135990,136576,140400,182089,273274,281000,294820,340820,448808,500361,907015];
+for(let i=0;i<ffNames.length;i++) addProd(ffNames[i], "Free Fire", ffPrices[i]);
+
+// MOBILE LEGENDS (44)
+const mlNames = ["3 Diamond Mobile Legends","5 Diamond Mobile Legends","10 Diamond Mobile Legends","12 Diamond Mobile Legends","18 Diamond Mobile Legends","19 Diamond Mobile Legends","28 Diamond Mobile Legends","36 Diamond Mobile Legends","44 Diamond Mobile Legends","56 Diamond Mobile Legends","59 Diamond Mobile Legends","74 Diamond Mobile Legends","86 Diamond Mobile Legends","85 Diamond Mobile Legends","100 Diamond Mobile Legends","1X Weekly Diamond Pass 220","112 Diamond Mobile Legends","144 Diamond Mobile Legends","148 Diamond Mobile Legends","172 Diamond Mobile Legends","170 Diamond Mobile Legends","185 Diamond Mobile Legends","2X Weekly Diamond Pass 440","222 Diamond Mobile Legends","229 Diamond Mobile Legends","240 Diamond Mobile Legends","257 Diamond Mobile Legends","284 Diamond Mobile Legends","278 Diamond Mobile Legends","277 Diamond Mobile Legends","264 Diamond Mobile Legends","296 Diamond Mobile Legends","Starlight Membership","301 Diamond Mobile Legends","3X Weekly Diamond Pass 660","344 Diamond Mobile Legends","345 Diamond Mobile Legends","355 Diamond Mobile Legends","374 Diamond Mobile Legends","370 Diamond Mobile Legends","381 Diamond Mobile Legends","384 Diamond Mobile Legends","408 Diamond Mobile Legends","4X Weekly Diamond Pass 880"];
+const mlPrices = [5137,5470,5620,6889,7600,8743,11153,12973,13985,17648,18718,22928,24595,25608,28098,31498,32368,40402,42350,47480,47615,50150,58075,60100,62856,65484,67968,75638,76063,76612,76800,78700,80479,80957,86180,89148,92588,94950,100308,100780,101736,106950,108240,113905];
+for(let i=0;i<mlNames.length;i++) addProd(mlNames[i], "Mobile Legends", mlPrices[i]);
+
+// BOT PO WA (4)
+addProd("Bot PO Vitur 800+", "Bot PO WA", 7500);
+addProd("Bot PO Vitur 1000+", "Bot PO WA", 10500);
+addProd("Bot PO Vitur 2100+", "Bot PO WA", 14500);
+addProd("Bot PO All Vitur", "Bot PO WA", 17500);
+
+// ROOM WANGI (8)
+addProd("🔰 SURFSHARK 7 HARI", "Room Wangi", 14000);
+addProd("🔰 SURFSHARK 2 BULAN", "Room Wangi", 24500);
+addProd("DK VIP MLBB 7H", "Room Wangi", 52500);
+addProd("DK VIP MLBB 30H", "Room Wangi", 102500);
+addProd("🏆 DUKUN SENJU PREMIUM", "Room Wangi", 102500);
+addProd("𝘿𝗞 𝙒𝙀𝘽 𝙈𝙇𝘽𝘽 ⚡", "Room Wangi", 152500);
+addProd("🏆 DUKUN SENJU PREMIUM 30H", "Room Wangi", 172500);
+addProd("🏆 DUKUN SENJU PREMIUM 60H", "Room Wangi", 252500);
+
+// AKUN FF SERVER LUAR (4)
+addProd("Akun Free Fire Server India", "Akun FF Server Luar", 12500);
+addProd("Akun Free Fire Server Brazil", "Akun FF Server Luar", 12500);
+addProd("Akun Free Fire Server Vietnam", "Akun FF Server Luar", 12500);
+addProd("Akun Free Fire Server Thailand", "Akun FF Server Luar", 12500);
+
+// LOGO & POSTER (7)
+addProd("🔰 Logo Teks (7 varian)", "Logo & Poster", 5500);
+addProd("🔰 Logo Anime (20 varian)", "Logo & Poster", 5500);
+addProd("🔰 Logo Chibi (26 varian)", "Logo & Poster", 5500);
+addProd("🔰 Logo Mascot (21 varian)", "Logo & Poster", 5500);
+addProd("🔰 Logo QR Chibi", "Logo & Poster", 6000);
+addProd("🔰 Poster List DM ML", "Logo & Poster", 8500);
+addProd("🔰 Poster List DM FF", "Logo & Poster", 8500);
+
+// APK AUTO SAVE (1)
+addProd("Save Kontak Otomatis WA", "APK Auto Save", 12500);
+addProd("WINK UNLIMITED + BONUS APK", "Wink Unlimited", 10500);
+addProd("NONTON BIOSKOP GRATIS", "Nonton Bioskop", 5500);
+
+// APK JB (12)
+const apkJb = ["APK AUTO SV CONTACT VIA WA","APK BANINDO V2","APK BANNED & UNBAN","APK BEKU PAYMENT","APK BUAT LOGO JB","APK GAME PC","APK JPM DERES","APK KENON","APK LEVII BANNED","APK PIXELLAB GREEN","APK PS STARPARKS","APK PUSH KONTAK BY"];
+const apkJbPrices = [20000,30000,30000,30000,20000,20000,30000,30000,30000,20000,20000,20000];
+for(let i=0;i<apkJb.length;i++) addProd(apkJb[i], "APK JB", apkJbPrices[i]);
+
+// INSTAGRAM (30)
+for(let i=1;i<=10;i++) addProd(i*100+" Followers IG", "Instagram", 9600+(i-1)*5250);
+addProd("100 Likes IG", "Instagram", 5140);
+addProd("200 Likes IG", "Instagram", 5929);
+addProd("300 Likes IG", "Instagram", 6719);
+addProd("400 Likes IG", "Instagram", 7508);
+addProd("500 Likes IG", "Instagram", 8298);
+addProd("600 Likes IG", "Instagram", 9088);
+addProd("700 Likes IG", "Instagram", 9877);
+addProd("800 Likes IG", "Instagram", 10667);
+addProd("900 Likes IG", "Instagram", 11456);
+addProd("1000 Likes IG", "Instagram", 12246);
+addProd("1500 Likes IG", "Instagram", 17000);
+addProd("2000 Likes IG", "Instagram", 20142);
+addProd("1000 Saves IG", "Instagram", 4397);
+addProd("5000 Saves IG", "Instagram", 4585);
+addProd("10000 Saves IG", "Instagram", 4820);
+addProd("1000 Views IG", "Instagram", 4650);
+addProd("10000 Views IG", "Instagram", 4750);
+addProd("100000 Views IG", "Instagram", 6150);
+addProd("1000 Post Report IG", "Instagram", 24017);
+addProd("1000 Account Report IG", "Instagram", 24017);
+
+// TIKTOK (28)
+for(let i=1;i<=10;i++) addProd(i*100+" Followers TT", "TikTok", 7000+(i-1)*2200);
+for(let i=1;i<=10;i++) addProd(i*100+" Likes TT", "TikTok", 4450+(i-1)*30);
+addProd("1500 Likes TT", "TikTok", 5050);
+addProd("1000 Views TT", "TikTok", 5350);
+addProd("5000 Views TT", "TikTok", 5750);
+addProd("10000 Views TT", "TikTok", 7550);
+addProd("1000 Shares TT", "TikTok", 4634);
+addProd("5000 Shares TT", "TikTok", 5770);
+addProd("1000 Favorite TT", "TikTok", 5362);
+addProd("1000 Report TT", "TikTok", 24826);
+
+// PULSA (85)
+const pulsaNom = [5000,10000,12000,15000,20000,25000,30000,40000,50000,60000,70000,80000,90000,100000,150000,200000,500000];
+const pulsaReg = [9079,13380,14759,17572,22402,27180,32920,42292,50000,59000,68989,78989,91218,99600,145589,195644,490854];
+const pulsaMurah = [8079,12380,13759,16572,21402,26180,31920,41292,49000,58000,67989,77989,90218,98600,144589,194644,489854];
+for(let i=0;i<pulsaNom.length;i++) addProd("Pulsa Indosat "+pulsaNom[i], "Pulsa", pulsaReg[i]);
+for(let i=0;i<pulsaNom.length;i++) addProd("Pulsa Telkomsel "+pulsaNom[i], "Pulsa", pulsaReg[i]);
+for(let i=0;i<pulsaNom.length;i++) addProd("Pulsa XL "+pulsaNom[i], "Pulsa", pulsaMurah[i]);
+for(let i=0;i<pulsaNom.length;i++) addProd("Pulsa Smartfren "+pulsaNom[i], "Pulsa", pulsaMurah[i]);
+for(let i=0;i<pulsaNom.length;i++) addProd("Pulsa Tri "+pulsaNom[i], "Pulsa", pulsaReg[i]);
+
+// TOKEN PLN (8)
+const tokenNom = [5000,10000,15000,20000,50000,100000,200000,500000];
+const tokenPrice = [7590,13590,18590,24265,55265,105765,205765,505765];
+for(let i=0;i<tokenNom.length;i++) addProd("Token PLN "+tokenNom[i], "Token PLN", tokenPrice[i]);
+
+// NOKOS (4)
+addProd("NOKOS INDONESIA 🇮🇩", "Nokos", 10500);
+addProd("NOKOS FILIPINA 🇵🇭", "Nokos", 12500);
+addProd("NOKOS MALAYSIA 🇲🇾", "Nokos", 17500);
+addProd("NOKOS THAILAND 🇹🇭", "Nokos", 22500);
+
+// PREMIUM SOSMED (6)
+addProd("YouTube Premium", "Premium Sosmed", 14000);
+addProd("Alight Motion Premium", "Premium Sosmed", 11000);
+addProd("CapCut Pro 30 Hari", "Premium Sosmed", 20000);
+addProd("CapCut Private Garansi", "Premium Sosmed", 22000);
+addProd("Canva Pro Anggota", "Premium Sosmed", 10000);
+addProd("Canva Pro Desainer", "Premium Sosmed", 18500);
+
+// BUG WHATSAPP (7)
+addProd("DELAY INVISI", "Bug WhatsApp", 6000);
+addProd("FORCE INVISI", "Bug WhatsApp", 8000);
+addProd("UNBAN SPAM", "Bug WhatsApp", 20000);
+addProd("UNBAN PERMANEN TINJAU", "Bug WhatsApp", 30000);
+addProd("UNBAN PERMANEN HARD", "Bug WhatsApp", 80000);
+addProd("BAND BIASA", "Bug WhatsApp", 20000);
+addProd("BAND PERMANEN", "Bug WhatsApp", 35000);
+
+// PAKET PRODUK (4)
+addProd("PAKET A", "Paket Produk", 20000);
+addProd("PAKET B", "Paket Produk", 30000);
+addProd("PAKET C", "Paket Produk", 60000);
+addProd("PAKET D", "Paket Produk", 80000);
+
+// AKUN GAME (2)
+addProd("AKUN FF + ML", "Akun Game", 170000);
+addProd("AKUN FF 600.000", "Akun Game", 600000);
+
+// PROMPT (9)
+addProd("PROMT AI (biasa)", "Prompt AI", 5000);
+addProd("PROMT perintah AI (medium)", "Prompt AI", 7500);
+addProd("PROMT Jailbreak AI (hard)", "Prompt AI", 10000);
+addProd("PROMT website portfolio standar", "Prompt Portfolio", 10000);
+addProd("PROMT website portfolio medium", "Prompt Portfolio", 15000);
+addProd("PROMT website portfolio hard", "Prompt Portfolio", 20000);
+addProd("PROMT website bersama standar", "Prompt Bersama", 15000);
+addProd("PROMT website bersama medium", "Prompt Bersama", 20000);
+addProd("PROMT website bersama hard", "Prompt Bersama", 30000);
+
+console.log("Total Produk:", allProducts.length);
+
+// ==================== STATE ====================
+let currentPage = "dashboard";
+let orders = JSON.parse(localStorage.getItem("orders")) || [];
+let totalVisits = localStorage.getItem("totalVisits") ? parseInt(localStorage.getItem("totalVisits")) : 124;
+if(!localStorage.getItem("totalVisits")) localStorage.setItem("totalVisits", totalVisits);
+let storePage = 1, storeFilter = "Semua", storeSearch = "";
+const perPage = 20;
+
+function toast(msg) { let t=document.createElement('div'); t.className='toast'; t.innerHTML=`<i class="fas fa-bell"></i> ${msg}`; document.body.appendChild(t); setTimeout(()=>t.remove(),3500); }
+function saveOrders() { localStorage.setItem("orders", JSON.stringify(orders)); }
+function updateStatus(id, st) { let o=orders.find(o=>o.id==id); if(o){ o.status=st; saveOrders(); toast(`Pesanan #${id}: ${st}`); renderCurrentPage(); } }
+
+function modalPayment(prod) {
+    let m=document.createElement('div'); m.className='modal';
+    m.innerHTML=`<div class="modal-content"><h3 style="margin-bottom:16px">Pilih Metode Pembayaran</h3>
+        <div class="payment-option" data-method="DANA"><div class="payment-logo" style="background:#00A9FF;color:white;">DANA</div><div><strong>DANA</strong><br><small>Biru Muda</small></div></div>
+        <div class="payment-option" data-method="GoPay"><div class="payment-logo" style="background:#0A2F6C;color:white;">GoPay</div><div><strong>GoPay</strong><br><small>Biru Tua</small></div></div>
+        <div class="payment-option" data-method="QRIS"><div class="payment-logo" style="background:#FF0000;color:white;">QRIS</div><div><strong>QRIS</strong><br><small>Merah Putih</small></div></div>
+        <button id="closeModal" style="margin-top:16px; width:100%; padding:12px; background:#f1f5f9; border:none; border-radius:14px; cursor:pointer;">Batal</button></div>`;
+    document.body.appendChild(m); m.style.display='flex';
+    m.querySelectorAll('.payment-option').forEach(opt=>{ opt.onclick=()=>{
+        let met=opt.dataset.method, now=new Date(), waktu=now.toLocaleString('id-ID');
+        let msg=`Halo Kak Azka, saya mau beli produk:\n\n📦 ${prod.name}\n💰 ${prod.priceFmt}\n💳 ${met}\n🕐 ${waktu}\n\nTerima kasih!`;
+        window.open(`https://wa.me/6285711667742?text=${encodeURIComponent(msg)}`,'_blank');
+        orders.unshift({id:Date.now(), productName:prod.name, totalPrice:prod.priceFmt, method:met, time:waktu, status:"Dikonfirmasi"});
+        saveOrders(); toast(`Pesanan #${orders[0].id} dikirim`); m.remove();
+        setTimeout(()=>{ if(currentPage==='store') renderStore(); else renderPage('store'); },300);
+    }});
+    document.getElementById('closeModal').onclick=()=>m.remove();
+}
+
+function renderCurrentPage() { renderPage(currentPage); }
+
+// ==================== RENDER APP ====================
+function renderApp() {
+    let user = JSON.parse(localStorage.getItem("userData"));
+    document.getElementById('app').innerHTML = `
+        <button class="menu-toggle" id="menuToggle"><i class="fas fa-bars"></i></button>
+        <div class="app">
+            <aside class="sidebar" id="sidebar">
+                <div class="sidebar-header"><h2><i class="fas fa-crown"></i> AzkaStore</h2><p>v2.0 | 326 Produk</p></div>
+                <ul class="nav-menu">
+                    <li class="nav-item"><a class="nav-link active" data-page="dashboard"><i class="fas fa-chart-pie"></i> Dashboard</a></li>
+                    <li class="nav-item"><a class="nav-link" data-page="profile"><i class="fas fa-user-astronaut"></i> Profil Saya</a></li>
+                    <li class="nav-item"><a class="nav-link" data-page="skills"><i class="fas fa-code"></i> Skills</a></li>
+                    <li class="nav-item"><a class="nav-link" data-page="projects"><i class="fas fa-rocket"></i> Projects</a></li>
+                    <li class="nav-item"><a class="nav-link" data-page="store"><i class="fas fa-store"></i> Store <span style="background:#2563eb20; padding:2px 8px; border-radius:20px;">326</span></a></li>
+                    <li class="nav-item"><a class="nav-link" data-page="orders"><i class="fas fa-receipt"></i> Pesanan</a></li>
+                    <li class="nav-item"><a class="nav-link" data-page="analytics"><i class="fas fa-chart-line"></i> Analytics</a></li>
+                    <li class="nav-item"><a class="nav-link" data-page="settings"><i class="fas fa-sliders-h"></i> Settings</a></li>
+                    <li class="nav-item"><a class="nav-link" data-page="systeminfo"><i class="fas fa-microchip"></i> System Info</a></li>
+                    <li class="nav-item"><a class="nav-link" data-page="logout"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+                </ul>
+            </aside>
+            <main class="main-content" id="mainContent"></main>
+        </div>
+    `;
+    
+    let menuBtn = document.getElementById('menuToggle');
+    let sidebar = document.getElementById('sidebar');
+    let icon = menuBtn.querySelector('i');
+    menuBtn.onclick = () => {
+        sidebar.classList.toggle('open');
+        if(sidebar.classList.contains('open')) icon.className = 'fas fa-times';
+        else icon.className = 'fas fa-bars';
+    };
+    
+    document.querySelectorAll('.nav-link').forEach(link => {
+        link.onclick = (e) => {
+            e.preventDefault();
+            if(link.dataset.page === 'logout') { localStorage.removeItem("isLoggedIn"); localStorage.removeItem("userData"); location.reload(); }
+            else { renderPage(link.dataset.page); }
+            if(window.innerWidth<=768) { sidebar.classList.remove('open'); icon.className = 'fas fa-bars'; }
+        };
+    });
+    renderPage('dashboard');
+}
+
+function renderPage(page) {
+    currentPage = page;
+    document.querySelectorAll('.nav-link').forEach(l => {
+        if(l.dataset.page === page) l.classList.add('active');
+        else l.classList.remove('active');
+    });
+    let c = document.getElementById('mainContent');
+    if(page === 'dashboard') renderDash(c);
+    else if(page === 'profile') renderProfile(c);
+    else if(page === 'skills') renderSkills(c);
+    else if(page === 'projects') renderProjects(c);
+    else if(page === 'store') renderStore(c);
+    else if(page === 'orders') renderOrders(c);
+    else if(page === 'analytics') renderAnalytics(c);
+    else if(page === 'settings') renderSettings(c);
+    else if(page === 'systeminfo') renderSysInfo(c);
+}
+
+function renderDash(c) {
+    let user = JSON.parse(localStorage.getItem("userData"));
+    c.innerHTML = `<div class="hero"><div style="display:flex; align-items:center; gap:20px;"><img src="${user?.profileImage}" class="profile-img-large" style="width:80px; height:80px;"><div><h1 style="font-size:1.6rem">Halo, ${user?.fullname}!</h1><p>Frontend Developer & System Architect</p></div></div></div>
+    <div class="stats-grid"><div class="stat-card"><div class="stat-number" id="ageStat">0</div><div>Umur (Tahun)</div></div>
+    <div class="stat-card"><div class="stat-number" id="satStat">0%</div><div>Client Satisfaction</div></div>
+    <div class="stat-card"><div class="stat-number" id="uptStat">0%</div><div>System Availability</div></div></div>
+    <div class="card"><h3><i class="fas fa-eye"></i> Total Visits: ${totalVisits}</h3><p style="margin-top:8px">Selamat datang di AzkaStore - 326 produk digital</p></div>`;
+    setTimeout(()=>{ let a=0,s=0,u=0; let ai=setInterval(()=>{ if(a<14){ a++; document.getElementById('ageStat').innerText=a; } else clearInterval(ai); },30);
+        let si=setInterval(()=>{ if(s<100){ s++; document.getElementById('satStat').innerText=s+"%"; } else clearInterval(si); },20);
+        let ui=setInterval(()=>{ if(u<99.9){ u+=1.8; document.getElementById('uptStat').innerText=Math.min(99.9,u.toFixed(1))+"%"; } else clearInterval(ui); },20); },100);
+}
+
+function renderProfile(c) {
+    let user = JSON.parse(localStorage.getItem("userData"));
+    c.innerHTML = `<div class="hero" style="text-align:center">
+        <div class="profile-pic-wrapper" id="profilePicWrapper">
+            <img src="${user?.profileImage}" class="profile-img-large" id="profileImg" style="width:120px; height:120px;">
+            <div class="edit-icon"><i class="fas fa-camera"></i></div>
+        </div>
+        <h2 style="margin-top:16px">${user?.fullname}</h2>
+        <p>@${user?.username}</p>
+        <p>${user?.gmail || "Email belum diisi"}</p>
+    </div>
+    <div class="card"><h3>Informasi Akun</h3><table style="width:100%"><tr><td style="padding:8px 0; font-weight:600">Nama Lengkap</td><td>${user?.fullname}</td></tr>
+    <tr><td style="padding:8px 0; font-weight:600">Username</td><td>${user?.username}</td></tr>
+    <tr><td style="padding:8px 0; font-weight:600">Gmail</td><td>${user?.gmail || "-"}</td></tr>
+    <tr><td style="padding:8px 0; font-weight:600">Password</td><td>●●●●●●●●</td></tr>
+    </table></div>`;
+    
+    // Buat modal galeri (AI + Upload dari GALERI HP)
+    let galleryModal = document.createElement('div'); 
+    galleryModal.className = 'gallery-modal';
+    galleryModal.innerHTML = `
+        <div class="gallery-content">
+            <div class="gallery-tabs">
+                <div class="gallery-tab active" data-tab="ai">🤖 Avatar AI</div>
+                <div class="gallery-tab" data-tab="upload">📸 Upload dari Galeri</div>
+            </div>
+            <div id="aiPanel" class="gallery-grid"></div>
+            <div id="uploadPanel" style="display:none;">
+                <div class="upload-area" id="uploadArea">
+                    <i class="fas fa-cloud-upload-alt" style="font-size: 40px; color: var(--primary);"></i>
+                    <p style="margin-top: 10px;">Klik untuk pilih foto dari galeri HP</p>
+                    <p style="font-size: 12px; color: gray;">Support: JPG, PNG, GIF</p>
+                </div>
+                <input type="file" id="fileInput" accept="image/*">
+            </div>
+            <button id="closeGallery" style="margin-top:20px; width:100%; padding:12px; background:#f1f5f9; border:none; border-radius:14px; cursor:pointer;">Tutup</button>
+        </div>
+    `;
+    document.body.appendChild(galleryModal);
+    
+    // Isi AI Panel
+    let aiPanel = galleryModal.querySelector('#aiPanel');
+    aiAvatars.forEach(imgUrl => {
+        let img = document.createElement('img');
+        img.src = imgUrl;
+        img.className = 'gallery-item';
+        img.onclick = () => {
+            document.getElementById('profileImg').src = imgUrl;
+            user.profileImage = imgUrl;
+            localStorage.setItem("userData", JSON.stringify(user));
+            toast("Foto profil berhasil diubah!");
+            galleryModal.style.display = 'none';
+        };
+        aiPanel.appendChild(img);
+    });
+    
+    // Tab切换
+    let aiPanelDiv = galleryModal.querySelector('#aiPanel');
+    let uploadPanelDiv = galleryModal.querySelector('#uploadPanel');
+    let tabs = galleryModal.querySelectorAll('.gallery-tab');
+    tabs.forEach(tab => {
+        tab.onclick = () => {
+            tabs.forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            if(tab.dataset.tab === 'ai') {
+                aiPanelDiv.style.display = 'grid';
+                uploadPanelDiv.style.display = 'none';
+            } else {
+                aiPanelDiv.style.display = 'none';
+                uploadPanelDiv.style.display = 'block';
+            }
+        };
+    });
+    
+    // Upload dari galeri HP
+    let fileInput = galleryModal.querySelector('#fileInput');
+    let uploadArea = galleryModal.querySelector('#uploadArea');
+    uploadArea.onclick = () => fileInput.click();
+    fileInput.onchange = (e) => {
+        let file = e.target.files[0];
+        if(file) {
+            let reader = new FileReader();
+            reader.onload = function(event) {
+                document.getElementById('profileImg').src = event.target.result;
+                user.profileImage = event.target.result;
+                localStorage.setItem("userData", JSON.stringify(user));
+                toast("Foto dari galeri berhasil diubah!");
+                galleryModal.style.display = 'none';
+            };
+            reader.readAsDataURL(file);
+        }
+    };
+    
+    galleryModal.querySelector('#closeGallery').onclick = () => { galleryModal.style.display = 'none'; };
+    document.getElementById('profilePicWrapper').onclick = () => { galleryModal.style.display = 'flex'; };
+}
+
+function renderProjects(c) {
+    c.innerHTML = `<div class="card"><h2><i class="fas fa-rocket"></i> Website Portfolio & Kelas</h2><div class="products-grid">
+        <div class="product-card"><strong>📁 Portfolio Admin</strong><p style="margin:8px 0">Sistem portfolio Azka</p><a href="https://portfolio-by-azka-steel.vercel.app/" target="_blank" class="btn-buy" style="display:inline-block; text-align:center; text-decoration:none;">Kunjungi →</a></div>
+        <div class="product-card"><strong>🏫 Kelas 6C Memories</strong><p style="margin:8px 0">Kenangan 2020-2026</p><a href="https://kelas-6c-sdn-lagoa.youware.app" target="_blank" class="btn-buy" style="display:inline-block; text-align:center; text-decoration:none;">Kunjungi →</a></div>
+        <div class="product-card"><strong>📚 Kelas 6C #1</strong><p style="margin:8px 0">Platform belajar</p><a href="https://1pfswi4.atoms.world" target="_blank" class="btn-buy" style="display:inline-block; text-align:center; text-decoration:none;">Kunjungi →</a></div>
+        <div class="product-card"><strong>📚 Kelas 6C #2</strong><p style="margin:8px 0">Platform belajar</p><a href="https://yk0xws.atoms.world" target="_blank" class="btn-buy" style="display:inline-block; text-align:center; text-decoration:none;">Kunjungi →</a></div>
+        <div class="product-card"><strong>📚 Kelas 6C #3</strong><p style="margin:8px 0">Platform belajar</p><a href="https://vz67v65317.youware.app" target="_blank" class="btn-buy" style="display:inline-block; text-align:center; text-decoration:none;">Kunjungi →</a></div>
+        <div class="product-card"><strong>📚 Kelas 6C #4</strong><p style="margin:8px 0">Platform belajar</p><a href="https://ppjv9696h5.youware.app" target="_blank" class="btn-buy" style="display:inline-block; text-align:center; text-decoration:none;">Kunjungi →</a></div>
+    </div></div>`;
+}
+
+function renderStore(c) {
+    let filtered = allProducts.filter(p => (storeFilter==="Semua" || p.category===storeFilter) && p.name.toLowerCase().includes(storeSearch.toLowerCase()));
+    let pages = Math.ceil(filtered.length/perPage);
+    let paginated = filtered.slice((storePage-1)*perPage, storePage*perPage);
+    c.innerHTML = `<div class="card"><h2><i class="fas fa-store"></i> Digital Store</h2><p>${allProducts.length} produk • Diamond • Pulsa • Token • Sosmed</p></div>
+    <div class="search-filter"><input type="text" id="searchInp" placeholder="Cari produk..." value="${storeSearch}"><select id="catFilter"><option>Semua</option>${[...new Set(allProducts.map(p=>p.category))].map(cat=>`<option ${storeFilter===cat?'selected':''}>${cat}</option>`).join('')}</select></div>
+    <div class="products-grid" id="prodGrid"></div><div class="pagination" id="pagiDiv"></div>`;
+    let grid = document.getElementById('prodGrid');
+    paginated.forEach(prod => {
+        let div = document.createElement('div'); div.className='product-card';
+        div.innerHTML = `<div style="font-size:0.7rem; color:#7c3aed; font-weight:600;">${prod.category}</div><div style="font-weight:600; margin:8px 0;">${prod.name}</div><div class="product-price">${prod.priceFmt}</div><button class="btn-buy">Beli Sekarang</button>`;
+        grid.appendChild(div);
+        div.querySelector('.btn-buy').onclick = () => modalPayment(prod);
+    });
+    let pagDiv = document.getElementById('pagiDiv');
+    for(let i=1;i<=pages;i++) {
+        let btn = document.createElement('button');
+        btn.innerText = i;
+        btn.className = `page-btn ${i===storePage?'active':''}`;
+        btn.onclick = () => { storePage=i; renderStore(c); };
+        pagDiv.appendChild(btn);
+    }
+    document.getElementById('searchInp').oninput = (e) => { storeSearch=e.target.value; storePage=1; renderStore(c); };
+    document.getElementById('catFilter').onchange = (e) => { storeFilter=e.target.value; storePage=1; renderStore(c); };
+}
+
+function renderOrders(c) {
+    c.innerHTML = `<div class="card"><h2><i class="fas fa-receipt"></i> Pesanan Saya</h2><div class="orders-table"><table><thead><tr><th>#</th><th>Produk</th><th>Total</th><th>Metode</th><th>Waktu</th><th>Status</th><th></th></tr></thead><tbody id="orderBody"></tbody>}</div><button id="simulBtn" style="margin-top:20px; padding:10px 20px; background:#f1f5f9; border:none; border-radius:30px; cursor:pointer;">Simulasi Ubah Status</button></div>`;
+    let tbody = document.getElementById('orderBody');
+    orders.forEach((o,i) => {
+        let r = tbody.insertRow();
+        r.insertCell(0).innerText = i+1;
+        r.insertCell(1).innerText = o.productName;
+        r.insertCell(2).innerText = o.totalPrice;
+        r.insertCell(3).innerText = o.method;
+        r.insertCell(4).innerText = o.time;
+        let cls = o.status==="Dikonfirmasi"?"status-confirmed":o.status==="Diproses"?"status-process":"status-done";
+        r.insertCell(5).innerHTML = `<span class="status-badge ${cls}">${o.status}</span>`;
+        let btnCell = r.insertCell(6);
+        let btn = document.createElement('button');
+        btn.innerText = "Ubah"; btn.style.background="#f1f5f9"; btn.style.border="none"; btn.style.padding="4px 12px"; btn.style.borderRadius="30px"; btn.style.cursor="pointer";
+        btn.onclick = () => { let ns = o.status==="Dikonfirmasi"?"Diproses":o.status==="Diproses"?"Selesai":"Selesai"; updateStatus(o.id,ns); };
+        btnCell.appendChild(btn);
+    });
+    document.getElementById('simulBtn').onclick = () => { if(orders.length) updateStatus(orders[0].id, orders[0].status==="Dikonfirmasi"?"Diproses":(orders[0].status==="Diproses"?"Selesai":"Selesai")); else toast("Belum ada pesanan"); };
+}
+
+function renderSkills(c) { c.innerHTML = `<div class="card"><h2><i class="fas fa-code"></i> Technical Arsenal</h2><div><span class="skill-tag">HTML5</span><span class="skill-tag">CSS3</span><span class="skill-tag">JavaScript ES6+</span><span class="skill-tag">React</span><span class="skill-tag">Tailwind</span><span class="skill-tag">Node.js</span><span class="skill-tag">MongoDB</span><span class="skill-tag">Git</span></div></div>`; }
+
+function renderAnalytics(c) { c.innerHTML = `<div class="card"><h2><i class="fas fa-chart-line"></i> Analytics</h2><div class="stats-grid"><div class="stat-card"><div class="stat-number">${totalVisits}</div><div>Total Visits</div></div><div class="stat-card"><div class="stat-number">${orders.length}</div><div>Total Orders</div></div><div class="stat-card"><div class="stat-number">99.9%</div><div>Uptime</div></div></div><h3>Activity Logs</h3><p>📌 13 Apr 2026 - Store launched with 326 products</p><p>📌 12 Apr 2026 - Payment system integrated</p></div>`; }
+
+function renderSettings(c) {
+    c.innerHTML = `<div class="card"><h2><i class="fas fa-sliders-h"></i> Settings</h2><button id="deleteAllData" style="background:#fee2e2; color:#dc2626; border:none; padding:12px 24px; border-radius:30px; cursor:pointer;">Hapus Semua Data</button></div>`;
+    document.getElementById('deleteAllData').onclick = () => { if(confirm("Yakin hapus semua data?")) { localStorage.clear(); location.reload(); } };
+}
+
+function renderSysInfo(c) {
+    let info = {
+        device: /Mobile|Android|iPhone|iPad/i.test(navigator.userAgent) ? "Perangkat Mobile" : "Perangkat Desktop",
+        screen: window.screen.width + " x " + window.screen.height,
+        time: new Date().toLocaleString('id-ID'),
+        browser: navigator.userAgent.split(' ').slice(-2).join(' ')
+    };
+    c.innerHTML = `<div class="card"><h2><i class="fas fa-microchip"></i> System Information</h2><table style="width:100%"><tr><td style="padding:8px 0; font-weight:600">Perangkat</td><td>${info.device}</td></tr>
+    <tr><td style="padding:8px 0; font-weight:600">Layar</td><td>${info.screen} px</td></tr>
+    <tr><td style="padding:8px 0; font-weight:600">Waktu</td><td id="timeInfo">${info.time}</td></tr>
+    <tr><td style="padding:8px 0; font-weight:600">Browser</td><td>${info.browser}</td></tr>
+    </table></div>
+    <div class="card"><h3>Kirim Pesan ke Azka</h3><textarea id="msgInput" rows="3" style="width:100%; border:1px solid var(--border); border-radius:14px; padding:12px;"></textarea><button id="sendMsg" class="btn-buy" style="width:auto; margin-top:12px; padding:10px 24px;">Kirim Pesan</button></div>`;
+    setInterval(() => { let t = document.getElementById("timeInfo"); if(t) t.innerText = new Date().toLocaleString('id-ID'); }, 1000);
+    document.getElementById('sendMsg').onclick = () => { let msg = document.getElementById('msgInput').value; if(msg) { toast("Pesan terkirim!"); document.getElementById('msgInput').value = ''; } else toast("Tulis pesan dulu!"); };
+}
+
+// ==================== INIT ====================
+if(localStorage.getItem("isLoggedIn") && localStorage.getItem("userData")) { renderApp(); } else { renderRegister(); }
+</script>
+</body>
+</html>
